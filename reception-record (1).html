@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Reception Management Record — visitor register for your front desk</title>
+    <meta name="claude:search"
+        content="A front desk visitor register. Register visitors with name, phone, organization, person to visit and purpose, record check-in and check-out times, search visitor history and run daily, weekly and monthly reports. Username and password sign-in with an admin portal for staff accounts. Export to CSV or print.">
+    <meta name="description"
+        content="Register visitors, record check-in and check-out times, search visitor history and run daily, weekly and monthly reports.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+    <style>
+        :root {
+            --bg: #F4F7F4;
+            --card: #fff;
+            --ink: #14261B;
+            --mute: #566A5C;
+            --line: #DCE6DE;
+            --pri: #2E6B2E;
+            --prif: #fff;
+            --soft: #E3F0E4;
+            --ok: #1E7A4A;
+            --oks: #D8F0E0;
+            --bad: #C2362B;
+            --bads: #FDE8E6;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme=light]) {
+                --bg: #0F2A1C;
+                --card: #163826;
+                --ink: #E8F7EE;
+                --mute: #9CC4AA;
+                --line: #27553B;
+                --pri: #5FD68C;
+                --prif: #08210F;
+                --soft: #1D4A32;
+                --ok: #5FD68C;
+                --oks: #17402A;
+                --bad: #FF8A80;
+                --bads: #3D1D1B;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme=dark] {
+            --bg: #0F2A1C;
+            --card: #163826;
+            --ink: #E8F7EE;
+            --mute: #9CC4AA;
+            --line: #27553B;
+            --pri: #5FD68C;
+            --prif: #08210F;
+            --soft: #1D4A32;
+            --ok: #5FD68C;
+            --oks: #17402A;
+            --bad: #FF8A80;
+            --bads: #3D1D1B;
+            color-scheme: dark
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.55 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0;
+            line-height: 1.2;
+            letter-spacing: -.01em
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5.5vw, 3.3rem);
+            font-weight: 800;
+            max-width: 20ch
+        }
+
+        h2 {
+            font-size: 1.4rem
+        }
+
+        h3 {
+            font-size: 1.05rem
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            color: inherit
+        }
+
+        #hd {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            background: var(--card);
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            flex-wrap: wrap
+        }
+
+        .brand {
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #2F5D34;
+            display: grid;
+            place-items: center
+        }
+
+        nav {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+            overflow-x: auto;
+            max-width: 100%;
+            align-items: center
+        }
+
+        .tab,
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 9px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            white-space: nowrap
+        }
+
+        .tab:hover {
+            background: var(--soft)
+        }
+
+        .tab.on {
+            background: var(--soft);
+            color: var(--pri)
+        }
+
+        .btn {
+            background: var(--pri);
+            color: var(--prif)
+        }
+
+        .btn:hover {
+            filter: brightness(1.08)
+        }
+
+        .btn.out {
+            background: var(--card);
+            color: var(--ink);
+            border-color: var(--line)
+        }
+
+        .btn.sm {
+            padding: 6px 12px;
+            font-size: .9rem
+        }
+
+        .btn.bad {
+            background: var(--bads);
+            color: var(--bad)
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--pri);
+            outline-offset: 2px
+        }
+
+        main {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 28px 20px 64px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px
+        }
+
+        .hero {
+            padding: 56px 40px 64px;
+            margin-bottom: 26px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #5E9B3F 0%, #2E7A2E 45%, #3F6B2A 100%);
+            color: #fff
+        }
+
+        .hero h1 {
+            color: #fff
+        }
+
+        .hero .btn {
+            background: #EEF6EA;
+            color: #1C3A20
+        }
+
+        .hero .lab {
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: .85rem;
+            margin-bottom: 12px;
+            opacity: .9
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #EAF4E4;
+            margin: 16px 0 28px;
+            max-width: 48ch
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px
+        }
+
+        .feat {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px
+        }
+
+        .feat p {
+            margin: 6px 0 0;
+            color: var(--mute)
+        }
+
+        .f {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-weight: 600;
+            font-size: .9rem
+        }
+
+        .f input,
+        .f select {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: var(--bg);
+            font-weight: 400;
+            min-width: 0
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            align-items: end
+        }
+
+        .login {
+            max-width: 400px;
+            margin: 32px auto
+        }
+
+        .note {
+            color: var(--mute);
+            font-size: .9rem
+        }
+
+        .tw {
+            overflow-x: auto
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: .93rem
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap
+        }
+
+        th {
+            color: var(--mute);
+            font-weight: 650
+        }
+
+        .chip {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 2px 11px;
+            font-weight: 650;
+            font-size: .82rem
+        }
+
+        .in {
+            background: var(--oks);
+            color: var(--ok)
+        }
+
+        .gone {
+            background: var(--soft);
+            color: var(--mute)
+        }
+
+        .adm {
+            background: var(--soft);
+            color: var(--pri)
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px
+        }
+
+        .stat b {
+            display: block;
+            font-size: 1.9rem
+        }
+
+        .stat:has(.ico) {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            min-height: 112px
+        }
+
+        .ico {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--soft);
+            color: var(--pri);
+            display: grid;
+            place-items: center;
+            flex: none
+        }
+
+        .bars {
+            display: flex;
+            gap: 6px;
+            height: 160px;
+            margin-top: 14px
+        }
+
+        .bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            height: 100%;
+            font-size: .75rem;
+            color: var(--mute)
+        }
+
+        .bar i {
+            display: block;
+            width: 100%;
+            min-height: 3px;
+            background: var(--pri);
+            border-radius: 6px 6px 0 0;
+            opacity: .85
+        }
+
+        .bar span {
+            margin-top: 4px
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 12px
+        }
+
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            background: var(--ink);
+            color: var(--bg);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 20;
+            display: none
+        }
+
+        #toast.bad {
+            background: var(--bad);
+            color: #fff
+        }
+
+        #modal {
+            position: fixed;
+            inset: 0;
+            background: #0009;
+            display: none;
+            place-items: center;
+            z-index: 30;
+            padding: 16px
+        }
+
+        #modal .card {
+            max-width: 600px;
+            width: 100%;
+            margin: 0
+        }
+
+        #modal textarea {
+            width: 100%;
+            height: 200px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--bg);
+            color: var(--ink);
+            padding: 10px;
+            font: 12px monospace
+        }
+
+        @media print {
+
+            #hd,
+            form,
+            .btn,
+            .tab,
+            .row,
+            #toast {
+                display: none !important
+            }
+
+            body {
+                background: #fff;
+                color: #000
+            }
+
+            .card,
+            .stat {
+                border: 0
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="hd"></header>
+    <main id="app"></main>
+    <div id="toast" role="status"></div>
+    <div id="modal">
+        <div class="card">
+            <h3 id="mt"></h3>
+            <p class="note">Saving a file isn’t available here. Copy this text into a .csv file instead.</p><textarea
+                id="mx" readonly></textarea>
+            <div class="row" style="margin:10px 0 0"><button class="btn" data-a="close">Close</button></div>
+        </div>
+    </div>
+    <script>
+        const $ = (s, r = document) => r.querySelector(s);
+        const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        const KEY = 'reception.v1';
+        let db, me = null, view = 'home', tab = 'staff', per = 'day', flt = { q: '', st: '', a: '', b: '' }, mem = null, tt;
+        const load = () => { try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r) } catch (e) { } return mem };
+        const save = () => { mem = db; try { localStorage.setItem(KEY, JSON.stringify(db)) } catch (e) { } };
+        async function sha(t) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') } catch (e) { return 'p:' + btoa(unescape(encodeURIComponent(t))) } }
+        const fT = i => i ? new Date(i).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '–';
+        const dur = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' h ' + m % 60 + ' min' : Math.floor(m / 1440) + ' d ' + Math.floor(m % 1440 / 60) + ' h' };
+        function flash(t, bad) { const o = $('#toast'); o.textContent = t; o.className = bad ? 'bad' : ''; o.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => o.style.display = 'none', 3500) }
+        const fld = (n, l, a = '') => `<label class="f">${l}<input name="${n}" ${a}></label>`;
+        const csvText = rows => rows.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
+        async function exportCsv(name, rows) {
+            const t = csvText(rows); try { const d = await claude.use('downloads'); if (d) { await d.save({ filename: name, data: new Blob([t], { type: 'text/csv' }) }); return } } catch (e) { if (e && e.code === 'declined') return }
+            $('#mt').textContent = name; $('#mx').value = t; $('#modal').style.display = 'grid'
+        }
+        const rows = L => [['Name', 'Phone', 'Organization', 'Person visited', 'Purpose', 'Checked in', 'Checked out', 'Time on site', 'Registered by'], ...L.map(l => [l.name, l.phone, l.org, l.host, l.purpose, l.in, l.out || '', l.out ? dur(new Date(l.out) - new Date(l.in)) : '', l.by])];
+        function filtered() { const q = flt.q.toLowerCase(); return db.logs.filter(l => { if (q && ![l.name, l.phone, l.org, l.host, l.purpose].join(' ').toLowerCase().includes(q)) return false; if (flt.st === 'in' && l.out) return false; if (flt.st === 'out' && !l.out) return false; const o = new Date(l.in); if (flt.a && o < new Date(flt.a + 'T00:00')) return false; if (flt.b && o > new Date(flt.b + 'T23:59:59')) return false; return true }).sort((x, y) => y.in.localeCompare(x.in)) }
+        const isAdm = () => me && me.role === 'admin';
+        function start(p) { const d = new Date(); d.setHours(0, 0, 0, 0); if (p === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); if (p === 'month') d.setDate(1); return +d }
+
+        function header() {
+            const t = [['dash', 'Home'], ['register', 'New visitor'], ['history', 'History'], ['reports', 'Reports']]; if (isAdm()) t.push(['admin', 'Staff']);
+            $('#hd').innerHTML = `<div class="brand" data-a="home" role="link" tabindex="0"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 13l2 2 4-4"/></svg></span><span>Reception Management Record${me ? `<small style='display:block;font-weight:400;color:var(--mute);font-size:.8rem'>${me.role === 'admin' ? 'Administrator' : 'Staff'}</small>` : ''}</span></div><nav>` + (me ? t.map(x => `<button class="tab ${view === x[0] ? 'on' : ''}" data-a="go" data-v="${x[0]}">${x[1]}</button>`).join('') + `<button class="btn out sm" data-a="logout">Sign out</button>` : `<button class="btn sm" data-a="go" data-v="login">Sign in</button>`) + '</nav>'
+        }
+
+        const V = {
+            home() {
+                const f = [['Quick registration', 'Name, phone, organization, person to visit and purpose in one short form.'], ['Automatic times', 'Check-in is stamped the moment you save. Check-out is one tap.'], ['Searchable history', 'Find any visit by name, phone, organization, host, status or date.'], ['Reports', 'Daily, weekly and monthly summaries of who came and how long they stayed.'], ['Print and CSV', 'Print a clean register or export records to a spreadsheet.'], ['Secure access', 'Only the administrator and approved staff can see visitor records.']];
+                return `<section class="hero"><div class="lab">Front desk register</div><h1>Every visitor recorded, from arrival to departure.</h1><p>A secure visitor register that works on the reception computer, a tablet or your phone.</p><button class="btn" data-a="go" data-v="${me ? 'dash' : 'login'}">Open the register</button></section><div class="grid">${f.map(x => `<div class="feat"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>`
+            },
+            login() { return `<form class="card login" data-f="login"><h2>Sign in</h2><p class="note">Use your username and password.</p><div class="form" style="grid-template-columns:1fr;margin-top:14px">${fld('u', 'Username', 'autocomplete="username" autocapitalize="none" required')}${fld('p', 'Password', 'type="password" autocomplete="current-password" required')}<button class="btn">Sign in</button></div>${db.fresh ? '<p class="note">First time here? Sign in as <b>admin</b> with password <b>admin123</b>, then change it under Staff.</p>' : ''}</form>` },
+            dash() {
+                const ic = p => `<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>${p}</svg>`, U = ic("<circle cx='9' cy='8' r='3'/><path d='M3 20c0-3 3-5 6-5s6 2 6 5'/>"), C = ic("<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18M8 3v4M16 3v4'/>"), Dr = ic("<path d='M5 21V4a1 1 0 011-1h12a1 1 0 011 1v17M3 21h18'/><circle cx='15' cy='12' r='1'/>"), c = p => db.logs.filter(l => +new Date(l.in) >= start(p)).length, on = db.logs.filter(l => !l.out).length, D = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); const s = +d; D.push([d.getDate(), db.logs.filter(l => { const t = +new Date(l.in); return t >= s && t < s + 864e5 }).length]) } const mx = Math.max(1, ...D.map(x => x[1])), tot = D.reduce((a, x) => a + x[1], 0), st = (l, v, s, i) => `<div class='stat'><div><span class='note'>${l}</span><b>${v}</b><span class='note'>${s}</span></div><span class='ico'>${i}</span></div>`;
+                return `<div class='row' style='justify-content:space-between;align-items:flex-start'><div><h2>Welcome back</h2><p class='note' style='margin:4px 0 0'>${new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div><button class='btn' data-a='go' data-v='register'>+ New visitor</button></div><div class='stats' style='grid-template-columns:repeat(auto-fit,minmax(240px,1fr))'>${st('Visitors today', c('day'), 'Since midnight', U)}${st('On site now', on, 'Not yet checked out', Dr)}${st('This week', c('week'), 'Monday to Sunday', C)}${st('This month', c('month'), new Date().toLocaleDateString([], { month: 'long', year: 'numeric' }), C)}</div><div class='card'><div class='row' style='justify-content:space-between;margin:0'><h3>Visitors in the last 14 days</h3><span class='note'>${tot} total</span></div><div class='bars'>${D.map(x => `<div class='bar'><i style='height:${Math.round(x[1] / mx * 100)}%' title='${x[1]}'></i><span>${x[0]}</span></div>`).join('')}</div></div>`
+            },
+            register() {
+                const on = db.logs.filter(l => !l.out).sort((a, b) => a.in.localeCompare(b.in));
+                return `<form class="card" data-f="reg"><h2>Quick registration</h2><p class="note">Check-in time is recorded when you save.</p><div class="form" style="margin-top:14px">${fld('name', 'Visitor name', 'required')}${fld('phone', 'Phone', 'type="tel" required')}${fld('org', 'Organization')}${fld('host', 'Person to visit', 'required')}${fld('purpose', 'Purpose of visit', 'required')}<button class="btn">Check in visitor</button></div></form><h2 style="margin:6px 0 12px">On site now (${on.length})</h2>` + (on.length ? `<div class="card tw"><table><tr><th>Visitor</th><th>Phone</th><th>Organization</th><th>Visiting</th><th>Purpose</th><th>Checked in</th><th></th></tr>${on.map(l => `<tr><td><b>${E(l.name)}</b></td><td>${E(l.phone)}</td><td>${E(l.org)}</td><td>${E(l.host)}</td><td>${E(l.purpose)}</td><td>${fT(l.in)}</td><td><button class="btn sm" data-a="co" data-id="${l.id}">Check out</button></td></tr>`).join('')}</table></div>` : '<div class="card note">No visitors on site. Use the form above to check one in.</div>')
+            },
+            history() { return `<div class="card"><h2>Visitor history</h2><div class="form" style="margin:14px 0">${fld('q', 'Search', 'data-flt placeholder="Name, phone, organization, host…" value="' + E(flt.q) + '"')}<label class="f">Status<select data-flt name="st"><option value="">All</option><option value="in" ${flt.st === 'in' ? 'selected' : ''}>On site</option><option value="out" ${flt.st === 'out' ? 'selected' : ''}>Checked out</option></select></label>${fld('a', 'From', 'type="date" data-flt value="' + flt.a + '"')}${fld('b', 'To', 'type="date" data-flt value="' + flt.b + '"')}</div><div id="hres">${hist()}</div></div>` },
+            reports() {
+                const L = db.logs.filter(l => +new Date(l.in) >= start(per)), R = L.filter(l => l.out), avg = R.length ? R.reduce((a, l) => a + (new Date(l.out) - new Date(l.in)), 0) / R.length : 0;
+                const top = f => Object.entries(L.reduce((o, l) => { const k = f(l); if (k) o[k] = (o[k] || 0) + 1; return o }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+                const lst = a => a.length ? a.map(x => `<div class="row" style="margin:0 0 6px"><b>${E(x[0])}</b><span class="chip adm">${x[1]}</span></div>`).join('') : '<p class="note">Nothing yet.</p>';
+                return `<div class="row">${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']].map(x => `<button class="tab ${per === x[0] ? 'on' : ''}" data-a="per" data-p="${x[0]}">${x[1]}</button>`).join('')}<button class="btn out sm" data-a="csvrep">Export CSV</button></div><div class="stats"><div class="stat"><b>${L.length}</b>Visitors</div><div class="stat"><b>${L.length - R.length}</b>Still on site</div><div class="stat"><b>${R.length}</b>Checked out</div><div class="stat"><b>${R.length ? dur(avg) : '–'}</b>Average stay</div></div><div class="grid"><div class="card"><h3>Most visited people</h3><br>${lst(top(l => l.host))}</div><div class="card"><h3>Organizations</h3><br>${lst(top(l => l.org))}</div></div>`
+            },
+            admin() {
+                const tabs = [['staff', 'Staff accounts'], ['data', 'Data']]; let b = '';
+                if (tab === 'staff') b = `<form class="card" data-f="adduser"><h3>Add a staff member</h3><div class="form" style="margin-top:14px">${fld('n', 'Full name', 'required')}${fld('u', 'Username', 'autocapitalize="none" required')}${fld('p', 'Password', 'minlength="6" required')}<label class="f">Role<select name="role"><option value="staff">Staff</option><option value="admin">Administrator</option></select></label><button class="btn">Add person</button></div></form><div class="card tw"><table><tr><th>Name</th><th>Username</th><th>Role</th><th>New password</th><th></th></tr>${db.users.map(u => `<tr><td>${E(u.n)}</td><td>${E(u.u)}</td><td><span class="chip adm">${u.role === 'admin' ? 'Administrator' : 'Staff'}</span></td><td><input id="pw-${E(u.u)}" placeholder="6+ characters" style="border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:var(--bg);width:140px"> <button class="btn out sm" data-a="reset" data-u="${E(u.u)}">Reset</button></td><td>${u.u === me.u ? '<span class="note">You</span>' : `<button class="btn bad sm" data-a="delu" data-u="${E(u.u)}">Remove</button>`}</td></tr>`).join('')}</table></div>`;
+                if (tab === 'data') b = `<div class="card"><h3>Visitor records</h3><p class="note">${db.logs.length} records are kept in this browser on this device.</p><div class="row"><button class="btn out sm" data-a="csvall">Export all records</button><button class="btn bad sm" data-a="clr">Clear all records</button></div></div>`;
+                return `<div class="row">${tabs.map(x => `<button class="tab ${tab === x[0] ? 'on' : ''}" data-a="tab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>` + b
+            }
+        };
+        function hist() { const L = filtered(); return `<p class="note">${L.length} visit${L.length === 1 ? '' : 's'}</p><div class="row"><button class="btn out sm" data-a="csvhist">Export CSV</button></div><div class="tw">` + (L.length ? `<table><tr><th>Visitor</th><th>Phone</th><th>Organization</th><th>Visiting</th><th>Purpose</th><th>Checked in</th><th>Checked out</th><th>Stay</th><th>Status</th><th></th></tr>${L.map(l => `<tr><td><b>${E(l.name)}</b></td><td>${E(l.phone)}</td><td>${E(l.org)}</td><td>${E(l.host)}</td><td>${E(l.purpose)}</td><td>${fT(l.in)}</td><td>${fT(l.out)}</td><td>${dur((l.out ? new Date(l.out) : Date.now()) - new Date(l.in))}</td><td><span class="chip ${l.out ? 'gone' : 'in'}">${l.out ? 'Checked out' : 'On site'}</span></td><td>${l.out ? '' : `<button class="btn sm" data-a="co" data-id="${l.id}">Check out</button>`}</td></tr>`).join('')}</table>` : '<p class="note">No visits match. Check in a visitor under New visitor, or loosen the filters.</p>') + '</div>' }
+        function render() { if (!me && !['home', 'login'].includes(view)) view = 'login'; header(); $('#app').innerHTML = V[view](); window.scrollTo(0, 0) }
+        const A = {
+            home() { view = 'home'; render() }, go(d) { view = d.v; render() }, tab(d) { tab = d.t; render() }, per(d) { per = d.p; render() }, close() { $('#modal').style.display = 'none' },
+            logout() { me = null; try { sessionStorage.removeItem('rm_s') } catch (e) { } view = 'home'; render(); flash('Signed out') },
+            co(d) { const l = db.logs.find(x => x.id === d.id); if (l) { l.out = new Date().toISOString(); save(); flash(l.name + ' checked out'); view === 'history' ? ($('#hres').innerHTML = hist()) : render() } },
+            csvhist() { exportCsv('visitor-history.csv', rows(filtered())) }, csvall() { exportCsv('visitor-records.csv', rows(db.logs)) },
+            csvrep() { exportCsv('visitor-report-' + per + '.csv', rows(db.logs.filter(l => +new Date(l.in) >= start(per)))) },
+            delu(d, b) { arm(b, () => { db.users = db.users.filter(u => u.u !== d.u); save(); render(); flash('Removed ' + d.u) }) },
+            clr(d, b) { arm(b, () => { db.logs = []; save(); render(); flash('All records cleared') }) },
+            async reset(d) { const v = $('#pw-' + d.u).value; if (v.length < 6) return flash('Use at least 6 characters', 1); const u = db.users.find(x => x.u === d.u); u.h = await sha(v); if (u.u === 'admin') db.fresh = 0; save(); render(); flash('Password reset for ' + d.u) }
+        };
+        function arm(b, fn) { if (b.dataset.armed) return fn(); b.dataset.armed = 1; const o = b.textContent; b.textContent = 'Click again to confirm'; setTimeout(() => { delete b.dataset.armed; b.textContent = o }, 3000) }
+        const F = {
+            async login(f) { const u = f.get('u').trim().toLowerCase(), h = await sha(f.get('p')), x = db.users.find(z => z.u === u && z.h === h); if (!x) return flash('Username or password is wrong. Check both and try again.', 1); me = x; try { sessionStorage.setItem('rm_s', x.u) } catch (e) { } view = 'dash'; render(); flash('Welcome back') },
+            reg(f) { const g = k => f.get(k).trim(); db.logs.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: g('name'), phone: g('phone'), org: g('org'), host: g('host'), purpose: g('purpose'), in: new Date().toISOString(), out: null, by: me.u }); save(); render(); flash(g('name') + ' checked in') },
+            async adduser(f) { const u = f.get('u').trim().toLowerCase(); if (!/^[a-z0-9._-]{3,}$/.test(u)) return flash('Username needs 3+ letters, numbers, dots or dashes', 1); if (db.users.some(x => x.u === u)) return flash('That username is taken', 1); db.users.push({ u, n: f.get('n').trim(), role: f.get('role'), h: await sha(f.get('p')) }); save(); render(); flash('Added ' + u) }
+        };
+        document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (t && A[t.dataset.a]) A[t.dataset.a](t.dataset, t) });
+        document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('brand')) A.home() });
+        document.addEventListener('submit', e => { const f = e.target.closest('[data-f]'); if (f) { e.preventDefault(); F[f.dataset.f](new FormData(f)) } });
+        document.addEventListener('input', e => { const t = e.target; if (t.hasAttribute('data-flt')) { flt[t.name] = t.value; $('#hres').innerHTML = hist() } });
+        (async () => {
+            db = load(); if (!db) { db = { fresh: 1, users: [{ u: 'admin', n: 'Administrator', role: 'admin', h: await sha('admin123') }], logs: [] }; save() }
+            try { me = db.users.find(x => x.u === sessionStorage.getItem('rm_s')) || null } catch (e) { } if (me) view = 'dash'; render()
+        })();
+    </script>
+</body>
+
+</html>
